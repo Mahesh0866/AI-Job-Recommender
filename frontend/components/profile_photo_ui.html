@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Photo Setup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0014;
+            --bg-card: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.1);
+            --accent: #7c3aed;
+            --accent-cyan: #38bdf8;
+            --text: #ffffff;
+            --muted: rgba(255,255,255,0.55);
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: transparent;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 16px 8px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: rgba(11,0,20,0.65);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 28px 24px 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.45s ease-out;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-cyan));
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(18px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        /* ── Big Profile Circle ───────────────────────── */
+        .photo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .avatar-ring {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-cyan));
+            box-shadow: 0 10px 30px rgba(124,58,237,0.3);
+            margin-bottom: 14px;
+            transition: box-shadow 0.3s ease;
+        }
+        .avatar-ring.drag-over {
+            box-shadow: 0 0 40px rgba(56,189,248,0.7);
+            background: linear-gradient(135deg, var(--success), var(--accent-cyan));
+        }
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--bg-dark);
+            background: var(--bg-dark);
+            transition: opacity 0.25s ease;
+            display: block;
+        }
+        .camera-btn {
+            position: absolute;
+            bottom: 4px; right: 4px;
+            width: 40px; height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+            transition: transform 0.2s cubic-bezier(0.175,0.885,0.32,1.275);
+        }
+        .camera-btn:hover { transform: scale(1.15); }
+        .camera-btn svg { width: 18px; height: 18px; fill: #111; }
+        input[type="file"] { display: none; }
+
+        .remove-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.18);
+            color: var(--muted);
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+        }
+        .remove-btn.visible { display: inline-block; }
+        .remove-btn:hover { color: var(--danger); border-color: rgba(239,68,68,0.4); }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 12px;
+            min-height: 16px;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        /* ── Avatar Picker Panel ─────────────────────── */
+        .picker-toggle-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            width: 100%;
+            background: rgba(124,58,237,0.12);
+            border: 1px solid rgba(124,58,237,0.3);
+            color: #c4b5fd;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            margin-bottom: 14px;
+        }
+        .picker-toggle-btn:hover {
+            background: rgba(124,58,237,0.22);
+            border-color: rgba(124,58,237,0.5);
+            color: #fff;
+        }
+        .picker-toggle-btn .arrow {
+            transition: transform 0.25s ease;
+            font-size: 11px;
+        }
+        .picker-toggle-btn.open .arrow { transform: rotate(180deg); }
+
+        .picker-panel {
+            display: none;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            animation: slideDown 0.22s ease-out;
+        }
+        .picker-panel.open { display: block; }
+
+        @keyframes slideDown {
+            from { opacity:0; transform:translateY(-8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* Gender tabs inside picker */
+        .gender-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .gender-tab {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .gender-tab.active-male {
+            background: rgba(56,189,248,0.12);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .gender-tab.active-female {
+            background: rgba(244,114,182,0.12);
+            border-color: #f472b6;
+            color: #f472b6;
+        }
+
+        /* Avatar grid */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+            gap: 8px;
+        }
+        .av-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 4px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .av-item:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+        .av-item.selected {
+            border-color: var(--accent-cyan);
+            background: rgba(56,189,248,0.08);
+            box-shadow: 0 0 12px rgba(56,189,248,0.25);
+        }
+        .av-item img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.1);
+            object-fit: cover;
+            display: block;
+            background: #1a1035;
+            transition: border-color 0.2s;
+        }
+        .av-item.selected img { border-color: var(--accent-cyan); }
+        .av-label {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* ── Save Button ──────────────────────────────── */
+        .save-btn {
+            background: linear-gradient(135deg, var(--accent), #5b21b6);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 13px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(124,58,237,0.3);
+        }
+        .save-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(124,58,237,0.45);
+        }
+        .save-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+        .progress-wrap {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            margin-top: 12px;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* ── Toast ───────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 28px;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+            transition: bottom 0.38s cubic-bezier(0.175,0.885,0.32,1.275);
+            z-index: 9999;
+            white-space: nowrap;
+        }
+        .toast.show { bottom: 20px; }
+        .toast.err { background: var(--danger); box-shadow: 0 8px 24px rgba(239,68,68,0.35); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Profile Setup</h2>
+    <p class="subtitle">Upload a photo or choose an avatar below</p>
+
+    <!-- ── Big profile circle ── -->
+    <div class="photo-section">
+        <div class="avatar-ring" id="drop-zone"
+             onclick="document.getElementById('file-input').click()"
+             ondragover="onDragOver(event)"
+             ondragleave="onDragLeave(event)"
+             ondrop="onDrop(event)">
+            <img class="avatar-img" id="avatar-preview" src="" alt="Profile Photo">
+            <button class="camera-btn"
+                    onclick="event.stopPropagation(); document.getElementById('file-input').click()"
+                    title="Upload photo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0
+                             1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1
+                             2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0
+                             2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
+                </svg>
+            </button>
+        </div>
+
+        <input type="file" id="file-input"
+               accept="image/jpeg,image/png,image/webp"
+               onchange="handleFileSelect(event)">
+
+        <button class="remove-btn" id="remove-btn" onclick="removePhoto()">
+            ✕ Remove Photo
+        </button>
+        <div class="error-msg" id="error-msg"></div>
+    </div>
+
+    <!-- ── Toggle avatar picker ── -->
+    <button class="picker-toggle-btn" id="picker-toggle" onclick="togglePicker()">
+        <span>🎨 Choose Avatar</span>
+        <span class="arrow">▼</span>
+    </button>
+
+    <!-- ── Avatar picker panel ── -->
+    <div class="picker-panel" id="picker-panel">
+
+        <!-- Gender filter tabs -->
+        <div class="gender-tabs">
+            <div class="gender-tab" id="tab-male" onclick="switchTab('male')">👨 Male</div>
+            <div class="gender-tab" id="tab-female" onclick="switchTab('female')">👩 Female</div>
+        </div>
+
+        <!-- Male avatars (shown when tab = male) -->
+        <div class="avatar-grid" id="grid-male"></div>
+
+        <!-- Female avatars (shown when tab = female) -->
+        <div class="avatar-grid" id="grid-female" style="display:none;"></div>
+    </div>
+
+    <!-- ── Save button ── -->
+    <button class="save-btn" id="save-btn" onclick="saveProfile()">
+        💾 Save Profile Photo
+    </button>
+    <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script>
+// ── Config (injected from Python) ──────────────────────────────────────────
+const CFG = {
+    userId:        "{{ USER_ID }}",
+    apiUrl:        "{{ API_URL }}",
+    gender:        "{{ CURRENT_GENDER }}".toLowerCase(),
+    customPhoto:   "{{ CUSTOM_PHOTO }}",
+    defaultAvatar: "{{ DEFAULT_AVATAR_URL }}"
+};
+
+// ── 10 Avatars: 5 male + 5 female using DiceBear & avatar.iran ─────────────
+const MALE_AVATARS = [
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Aiden&backgroundColor=b6e3f4&clothesColor=3c4f5c",
+        label: "Aiden"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=James&backgroundColor=c0aede&clothesColor=929598",
+        label: "James"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver&backgroundColor=d1d4f9&clothesColor=3c4f5c",
+        label: "Oliver"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Liam&backgroundColor=b6e3f4&clothesColor=262e33",
+        label: "Liam"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Noah&backgroundColor=ffd5dc&clothesColor=3c4f5c",
+        label: "Noah"
+    }
+];
+
+const FEMALE_AVATARS = [
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia&backgroundColor=ffdfdf&clothesColor=fc909f",
+        label: "Sofia"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Emma&backgroundColor=d1d4f9&clothesColor=e6e6e6",
+        label: "Emma"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Mia&backgroundColor=ffd5dc&clothesColor=929598",
+        label: "Mia"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Luna&backgroundColor=b6e3f4&clothesColor=fc909f",
+        label: "Luna"
+    },
+    {
+        url: "https://api.dicebear.com/7.x/avataaars/svg?seed=Zoe&backgroundColor=c0aede&clothesColor=e6e6e6",
+        label: "Zoe"
+    }
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let selectedFile      = null;   // File object if user uploaded
+let selectedAvatarUrl = null;   // URL of chosen avatar cell
+let previewSrc        = "";     // What's currently shown in the big circle
+let pickerOpen        = false;
+let activeTab         = (CFG.gender === "female") ? "female" : "male";
+
+// ── DOM refs ───────────────────────────────────────────────────────────────
+const elPreview    = document.getElementById("avatar-preview");
+const elRemoveBtn  = document.getElementById("remove-btn");
+const elErrorMsg   = document.getElementById("error-msg");
+const elSaveBtn    = document.getElementById("save-btn");
+const elProgress   = document.getElementById("progress-wrap");
+const elProgressB  = document.getElementById("progress-bar");
+const elToast      = document.getElementById("toast");
+const elToggleBtn  = document.getElementById("picker-toggle");
+const elPanel      = document.getElementById("picker-panel");
+const elGridMale   = document.getElementById("grid-male");
+const elGridFemale = document.getElementById("grid-female");
+const elTabMale    = document.getElementById("tab-male");
+const elTabFemale  = document.getElementById("tab-female");
+
+// ── Build avatar grids ─────────────────────────────────────────────────────
+function buildGrid(container, avatars, gender) {
+    container.innerHTML = "";
+    avatars.forEach((av, i) => {
+        const div = document.createElement("div");
+        div.className = "av-item";
+        div.dataset.url = av.url;
+        div.dataset.gender = gender;
+        div.dataset.idx = i;
+        div.innerHTML = `
+            <img src="${av.url}" alt="${av.label}"
+                 onerror="this.src='https://api.dicebear.com/7.x/initials/svg?seed=${av.label}&backgroundColor=b6e3f4'">
+            <span class="av-label">${av.label}</span>`;
+        div.addEventListener("click", () => pickAvatar(div, av.url));
+        container.appendChild(div);
+    });
+}
+buildGrid(elGridMale,   MALE_AVATARS,   "male");
+buildGrid(elGridFemale, FEMALE_AVATARS, "female");
+
+// ── Sync sidebar avatar in Streamlit parent ────────────────────────────────
+function syncSidebar(url) {
+    try {
+        const av = window.parent.document.querySelector(".sidebar-tab-avatar");
+        if (av) av.src = url;
+    } catch(e) {}
+}
+
+// ── Set the big circle image ───────────────────────────────────────────────
+function setPreview(url, soft = true) {
+    previewSrc = url;
+    if (soft) {
+        elPreview.style.opacity = "0";
+        setTimeout(() => {
+            elPreview.src = url;
+            elPreview.style.opacity = "1";
+            syncSidebar(url);
+        }, 160);
+    } else {
+        elPreview.src = url;
+        elPreview.style.opacity = "1";
+        syncSidebar(url);
+    }
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+function init() {
+    // Decide starting image
+    if (CFG.customPhoto) {
+        setPreview(CFG.customPhoto, false);
+        elRemoveBtn.classList.add("visible");
+    } else {
+        setPreview(CFG.defaultAvatar, false);
+    }
+
+    // Auto-select avatars based on gender
+    switchTab(activeTab, /* autoSelectFirst= */ true);
+}
+
+// ── Toggle avatar picker ───────────────────────────────────────────────────
+function togglePicker() {
+    pickerOpen = !pickerOpen;
+    elPanel.classList.toggle("open", pickerOpen);
+    elToggleBtn.classList.toggle("open", pickerOpen);
+}
+
+// ── Switch between Male / Female tabs ─────────────────────────────────────
+function switchTab(gender, autoSelectFirst = false) {
+    activeTab = gender;
+
+    // Update tab styles
+    elTabMale.className   = "gender-tab" + (gender === "male"   ? " active-male"   : "");
+    elTabFemale.className = "gender-tab" + (gender === "female" ? " active-female" : "");
+
+    // Show/hide grids
+    elGridMale.style.display   = (gender === "male")   ? "grid" : "none";
+    elGridFemale.style.display = (gender === "female") ? "grid" : "none";
+
+    // Auto-select first avatar of the tab if no file/avatar selected yet
+    if (autoSelectFirst && !selectedFile && !CFG.customPhoto) {
+        const grid   = gender === "male" ? elGridMale : elGridFemale;
+        const first  = grid.querySelector(".av-item");
+        const firstUrl = gender === "male" ? MALE_AVATARS[0].url : FEMALE_AVATARS[0].url;
+        if (first) {
+            clearAvatarSelections();
+            first.classList.add("selected");
+            selectedAvatarUrl = firstUrl;
+            setPreview(firstUrl);
+        }
+    }
+}
+
+// ── Pick an avatar cell ────────────────────────────────────────────────────
+function pickAvatar(cell, url) {
+    clearAvatarSelections();
+    cell.classList.add("selected");
+    selectedAvatarUrl = url;
+    selectedFile      = null;               // clear any uploaded file
+    elRemoveBtn.classList.remove("visible");
+    elErrorMsg.textContent = "";
+    setPreview(url);
+
+    // Don't close panel — let user compare before saving
+}
+
+function clearAvatarSelections() {
+    document.querySelectorAll(".av-item.selected")
+            .forEach(el => el.classList.remove("selected"));
+}
+
+// ── Upload a real photo from disk ──────────────────────────────────────────
+function handleFileSelect(e) { handleFile(e.target.files[0]); }
+
+function handleFile(file) {
+    elErrorMsg.textContent = "";
+    if (!file) return;
+    const valid = ["image/jpeg","image/png","image/webp"];
+    if (!valid.includes(file.type)) {
+        elErrorMsg.textContent = "Only JPG, PNG or WebP images allowed.";
+        return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+        elErrorMsg.textContent = "Max file size is 2 MB.";
+        return;
+    }
+    selectedFile      = file;
+    selectedAvatarUrl = null;
+    clearAvatarSelections();
+    elRemoveBtn.classList.add("visible");
+
+    const reader = new FileReader();
+    reader.onload = e => setPreview(e.target.result);
+    reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+    selectedFile      = null;
+    selectedAvatarUrl = null;
+    CFG.customPhoto   = "";
+    elRemoveBtn.classList.remove("visible");
+    clearAvatarSelections();
+    // Revert to default avatar
+    const def = activeTab === "male" ? MALE_AVATARS[0].url : FEMALE_AVATARS[0].url;
+    setPreview(def);
+}
+
+// ── Drag & drop ────────────────────────────────────────────────────────────
+function onDragOver(e) {
+    e.preventDefault();
+    document.getElementById("drop-zone").classList.add("drag-over");
+}
+function onDragLeave(e) {
+    document.getElementById("drop-zone").classList.remove("drag-over");
+}
+function onDrop(e) {
+    e.preventDefault();
+    document.getElementById("drop-zone").classList.remove("drag-over");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+}
+
+// ── Save ───────────────────────────────────────────────────────────────────
+async function saveProfile() {
+    elSaveBtn.disabled = true;
+    elSaveBtn.textContent = "Saving…";
+    let hasErr = false;
+
+    try {
+        if (selectedFile) {
+            // ── Case A: User uploaded a real photo → upload to backend ──
+            elProgress.style.display = "block";
+            animateProgress(10, 85, 1400);
+
+            const fd = new FormData();
+            fd.append("file", selectedFile);
+            fd.append("user_id", CFG.userId);
+
+            const res = await fetch(`${CFG.apiUrl}/user/upload-photo`, {
+                method: "POST", body: fd
+            });
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.detail || "Upload failed");
+            }
+            const data = await res.json();
+            elProgressB.style.width = "100%";
+            CFG.customPhoto = data.photo_url || previewSrc;
+            showToast("✅ Photo saved!");
+
+        } else if (selectedAvatarUrl) {
+            // ── Case B: User selected an avatar → save URL as custom_photo ──
+            const res = await fetch(`${CFG.apiUrl}/user/profile/update`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    user_id: CFG.userId,
+                    personal_info: { custom_photo: selectedAvatarUrl }
+                })
+            });
+            if (!res.ok) throw new Error("Failed to save avatar");
+            CFG.customPhoto = selectedAvatarUrl;
+            showToast("✅ Avatar saved!");
+
+        } else {
+            showToast("ℹ️ Choose a photo or avatar first.", false, true);
+        }
+
+        // Signal Streamlit to refresh
+        setTimeout(() => {
+            window.parent.postMessage(
+                { type: "streamlit:setComponentValue", value: "saved_" + Date.now() }, "*"
+            );
+        }, 1200);
+
+    } catch(err) {
+        console.error(err);
+        showToast("❌ " + err.message, true);
+        hasErr = true;
+    } finally {
+        setTimeout(() => {
+            elSaveBtn.disabled = false;
+            elSaveBtn.textContent = "💾 Save Profile Photo";
+            setTimeout(() => {
+                elProgress.style.display = "none";
+                elProgressB.style.width  = "0%";
+            }, 500);
+        }, hasErr ? 500 : 1600);
+    }
+}
+
+function animateProgress(start, end, duration) {
+    let cur = start;
+    const step = Math.max(10, duration / (end - start));
+    elProgressB.style.width = start + "%";
+    const t = setInterval(() => {
+        cur++;
+        elProgressB.style.width = cur + "%";
+        if (cur >= end) clearInterval(t);
+    }, step);
+}
+
+function showToast(msg, isErr = false) {
+    elToast.textContent = msg;
+    elToast.className   = "toast" + (isErr ? " err" : "");
+    elToast.classList.add("show");
+    setTimeout(() => elToast.classList.remove("show"), 3000);
+}
+
+// ── Run ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

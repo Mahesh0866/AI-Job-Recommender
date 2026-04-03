@@ -1,6 +1,6 @@
 [theme]
-primaryColor = "#00B4D8" # Bright Cyan/Blue accent
-backgroundColor = "#000000" # Pure Black background
-secondaryBackgroundColor = "#1A1A1A" # Dark Grey for sidebar/inputs
-textColor = "#FFFFFF" # White text
+primaryColor = "#7c3aed"
+backgroundColor = "#0b0014"
+secondaryBackgroundColor = "#110022"
+textColor = "#ffffff"
 font = "sans serif"

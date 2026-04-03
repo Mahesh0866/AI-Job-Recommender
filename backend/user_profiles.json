@@ -1,0 +1,51 @@
+{
+    "default": {
+        "searches": [
+            "de",
+            "kotli",
+            "devpos",
+            "devp",
+            "kotlin",
+            "kot",
+            "Python with data science",
+            "digital marketing",
+            "jav",
+            "j",
+            "java",
+            "java ",
+            "digital marketi"
+        ],
+        "viewed": [],
+        "saved": [
+            "Java Architect",
+            "Java Backend Developer"
+        ],
+        "saved_jobs_data": {
+            "Java Architect": {
+                "job": "Java Architect",
+                "company_name": "L&T Technology Services",
+                "location": "Hyderabad, Telangana",
+                "job_details": "JOB DESCRIPTION Strong coding skills in Java with proven expertise/experience in enterprise Java software design. Good Java language fundamentals like Java Lambdas and Streams API, etc. Java v11 or above is required (Minimum is 10 years of Java experience). Excellent Spring Framework knowledge, not just spring boot Strong foundational skills like Data Structures, Design Patterns, etc. SQL and NoSQL database knowledge including MongoDB experience Experience with Docker Containers Familiarity wit\u2026",
+                "work_type": "Unknown",
+                "similarity_score": 1.0,
+                "url": "https://www.adzuna.in/land/ad/5636677168?se=NkUWKZsb8RGhfLmrR8W1gw&utm_medium=api&utm_source=5a8d37e4&v=199E9ADC1ECB5BA436DD64AB99929C71C4E40FED"
+            },
+            "Java Backend Developer": {
+                "job": "Java Backend Developer",
+                "company_name": "People Prime Worldwide",
+                "location": "Hyderabad, Telangana",
+                "job_details": "Job Title: Java Backend Developer Locations: Pune, Mumbai,Banglore Experience: 3.5 \u2013 8Years (STRICTLY) Employment Type: Permanent Notice Period: Immediate to 30 Days About the Company Our client is a trusted global innovator of IT and business services, present in 50 countries. They specialize in digital & IT modernization, consulting, managed services, and industry-specific solutions. With a commitment to long-term success, they empower clients and society to move confidently into the digital \u2026",
+                "work_type": "Unknown",
+                "similarity_score": 1.0,
+                "url": "https://www.adzuna.in/land/ad/5649888783?se=wh4uM5sb8RGhfLmrR8W1gw&utm_medium=api&utm_source=5a8d37e4&v=6AF926DD8B90272E69DBCEBA892170E4A7873EA4"
+            }
+        }
+    },
+    "admin@123": {
+        "password": "12345678",
+        "searches": [],
+        "viewed": [],
+        "saved": [],
+        "saved_jobs_data": {}
+    }
+}

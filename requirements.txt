@@ -9,3 +9,14 @@ scikit-learn
 sentence-transformers
 joblib
 streamlit
+PyPDF2
+python-docx
+spacy
+python-multipart
+streamlit-keyup
+pymongo
+authlib
+python-jose[cryptography]
+itsdangerous
+passlib[bcrypt]
+bcrypt==4.0.1
